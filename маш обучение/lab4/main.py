@@ -23,7 +23,6 @@ NSEG = 5  # число участков, на которые делится ка
 
 
 # 1. Признаки ЭМГ для одного канала:
-# MAV, RMS, WL, ZC, SSC, STD + MAV и RMS по участкам (форма огибающей)
 def channel_features(x, nseg=NSEG):
     feats = [
         np.mean(np.abs(x)),                              # MAV
@@ -42,8 +41,7 @@ def emg_features(ch1, ch2):
     return channel_features(ch1) + channel_features(ch2)
 
 
-# 2. Загрузка: один .mat = одна сессия/испытуемый,
-# внутри 6 типов хвата по 2 канала, строки — повторения
+# 2. Загрузка:
 def load(folder):
     X, y = [], []
     files = sorted(glob.glob(os.path.join(folder, "**", "*.mat"), recursive=True))
@@ -68,7 +66,7 @@ X_train, X_rest, y_train, y_rest = train_test_split(
 X_val, X_test, y_val, y_test = train_test_split(
     X_rest, y_rest, test_size=0.5, stratify=y_rest, random_state=1)
 
-# 4. Масштабирование (обучаем только на train)
+# 4. Масштабирование
 sc = StandardScaler().fit(X_train)
 X_train = sc.transform(X_train)
 X_val = sc.transform(X_val)
