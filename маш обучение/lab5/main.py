@@ -93,7 +93,7 @@ def print_metrics(name, m, fit_time=None):
           f"sil={m['sil']:.3f} DB={m['db']:.3f} CH={m['ch']:.1f}{t}")
 
 
-# --- данные ---
+#данные
 t0 = time.time()
 docs = load_documents(DATA)
 print("Документов:", len(docs), f"(загрузка {time.time() - t0:.1f} c)")
@@ -104,7 +104,7 @@ print("TF-IDF:", X.shape, "| LSA:", Z.shape,
 rng = np.random.RandomState(RANDOM_STATE)
 sample_idx = rng.choice(len(Z), size=SAMPLE_SIZE, replace=False)
 
-# --- 3. KMeans: выбор числа кластеров ---
+#3. KMeans: выбор числа кластеров
 ks = list(range(2, 13))
 km_sil = []
 print("\n--- KMeans: зависимость от k ---")
@@ -118,7 +118,7 @@ for k in ks:
 best_k = ks[int(np.argmax(km_sil))]
 print("Лучшее k по silhouette:", best_k)
 
-# --- 4. Параметры KMeans при лучшем k ---
+#4. Параметры KMeans при лучшем k
 print("\n--- KMeans: init и n_init (k=%d) ---" % best_k)
 for init in ["k-means++", "random"]:
     for n_init in [1, 5, 10]:
@@ -126,7 +126,7 @@ for init in ["k-means++", "random"]:
                      random_state=RANDOM_STATE).fit_predict(Z)
         print_metrics(f"init={init}, n_init={n_init}", metrics(lab, Z, sample_idx))
 
-# --- 5. MiniBatchKMeans ---
+# 5. MiniBatchKMeans
 print("\n--- MiniBatchKMeans: зависимость от k (batch_size=512) ---")
 mb_sil = []
 for k in ks:
@@ -142,13 +142,13 @@ for bs in [128, 256, 512, 1024, 2048]:
                           random_state=RANDOM_STATE).fit_predict(Z)
     print_metrics(f"batch_size={bs}", metrics(lab, Z, sample_idx))
 
-# --- 6. Birch ---
+# 6. Birch
 print("\n--- Birch: threshold (k=%d) ---" % best_k)
 for th in [0.1, 0.3, 0.5]:
     lab = Birch(n_clusters=best_k, threshold=th).fit_predict(Z)
     print_metrics(f"threshold={th}", metrics(lab, Z, sample_idx))
 
-# --- 7. Agglomerative ---
+#7. Agglomerative
 print("\n--- Agglomerative (ward): зависимость от k ---")
 ag_sil = []
 for k in ks:
@@ -170,7 +170,7 @@ for link in ["ward", "average", "complete"]:
     print(f"linkage={link:8s} sil={silhouette_score(Z[sub], lab):.3f} "
           f"maxshare={sizes.max() / len(lab):.2f}")
 
-# --- 8. DBSCAN ---
+#8. DBSCAN
 print("\n--- DBSCAN: eps и min_samples ---")
 epss = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]
 db_sil = {}
@@ -182,7 +182,7 @@ for ms in [3, 5, 10]:
         db_sil[ms].append(m["sil"])
         print_metrics(f"eps={eps:.2f}, min_samples={ms}", m)
 
-# --- 9. Итоговое сравнение при k=best_k ---
+# 9. Итоговое сравнение при k=best_k
 print("\n--- Итоговое сравнение (k=%d) ---" % best_k)
 final = {}
 final["KMeans"] = KMeans(n_clusters=best_k, init="k-means++", n_init=10,
@@ -196,7 +196,7 @@ final["DBSCAN"] = DBSCAN(eps=0.7, min_samples=10).fit_predict(Z)
 for name, lab in final.items():
     print_metrics(name, metrics(lab, Z, sample_idx))
 
-# --- 10. Топ-слова кластеров KMeans ---
+#10. Топ-слова кластеров KMeans
 print("\n--- KMeans: топ-слова кластеров ---")
 terms = np.array(vectorizer.get_feature_names_out())
 km = final["KMeans"]
@@ -205,7 +205,7 @@ for c in range(best_k):
     top = terms[np.argsort(mean_tfidf)[-10:][::-1]]
     print(f"{c} ({np.sum(km == c):4d}):", " ".join(top))
 
-# --- 11. Графики ---
+#11. Графики
 fig, ax = plt.subplots(2, 2, figsize=(14, 9))
 
 ax[0, 0].plot(ks, km_sil, "o-", label="KMeans")
